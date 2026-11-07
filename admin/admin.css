@@ -50,3 +50,4 @@ del{color:#9a1c0e}ins{color:#12643a;text-decoration:none;font-weight:600}
 .thumbs .th{display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.8rem;font-weight:400}
 .thumbs .th img{width:96px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #d3dde8}
 @media(max-width:760px){.two-col{grid-template-columns:1fr}}
+.tbl tr.grp td{background:#06284a;color:#fff;font-weight:700}

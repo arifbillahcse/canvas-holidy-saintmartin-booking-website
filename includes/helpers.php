@@ -57,6 +57,22 @@ function owner_approval_on(): bool
     return setting('owner_approval', '0') === '1';
 }
 
+// Groups ship ticket rows by ship name, keeping the order in which each ship first appears.
+// Tickets without a ship name go last under the '' key.
+function group_ships(array $rows): array
+{
+    $groups = [];
+    foreach ($rows as $r) {
+        $groups[trim((string)($r['ship_name'] ?? ''))][] = $r;
+    }
+    if (isset($groups[''])) {
+        $rest = $groups[''];
+        unset($groups['']);
+        $groups[''] = $rest;
+    }
+    return $groups;
+}
+
 function setting(string $key, string $default = ''): string
 {
     $s = settings_all();

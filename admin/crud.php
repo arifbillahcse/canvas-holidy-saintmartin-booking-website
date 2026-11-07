@@ -46,10 +46,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($act === 'toggle' && $id) {
         $pdo->prepare("UPDATE $t SET active = 1 - active WHERE id = ?")->execute([$id]);
     } elseif ($act === 'move' && $id) {
-        $rows = $pdo->query("SELECT id FROM $t ORDER BY sort_order, id")->fetchAll(PDO::FETCH_COLUMN);
-        $i = array_search($id, array_map('intval', $rows), true);
+        $all = $pdo->query("SELECT * FROM $t ORDER BY sort_order, id")->fetchAll();
+        if ($t === 'ships') {
+            $all = array_merge(...array_values(group_ships($all))); // same order as the grouped list
+        }
+        $rows = array_map(function ($r) { return (int)$r['id']; }, $all);
+        $i = array_search($id, $rows, true);
         $j = ($_POST['dir'] ?? '') === 'up' ? $i - 1 : $i + 1;
-        if ($i !== false && isset($rows[$j])) {
+        $sameShip = $t !== 'ships' || ($i !== false && isset($all[$j]) && trim((string)$all[$i]['ship_name']) === trim((string)$all[$j]['ship_name']));
+        if ($i !== false && isset($rows[$j]) && $sameShip) {
             [$rows[$i], $rows[$j]] = [$rows[$j], $rows[$i]];
             $up = $pdo->prepare("UPDATE $t SET sort_order = ? WHERE id = ?");
             foreach ($rows as $n => $rid) {
@@ -150,12 +155,19 @@ if (isset($_GET['edit'])) {
 <?php
 } else {
     $rows = $pdo->query("SELECT * FROM $t ORDER BY sort_order, id")->fetchAll();
+    $groups = $t === 'ships' && $rows ? group_ships($rows) : null;
+    if ($groups) {
+        $rows = array_merge(...array_values($groups));
+    }
     ?>
 <p><a class="btn" href="<?= e($self) ?>&edit=new">+ নতুন যোগ করুন</a></p>
 <table class="tbl">
   <?php $extra = $def['list_cols'] ?? []; ?>
   <tr><th>#</th><?php foreach ($extra as $lbl): ?><th><?= e($lbl) ?></th><?php endforeach; ?><th><?= e($def['label_title'] ?? 'শিরোনাম') ?></th><th>অবস্থা</th><th>অ্যাকশন</th></tr>
-  <?php foreach ($rows as $i => $r): ?>
+  <?php $prevShip = null; foreach ($rows as $i => $r): ?>
+  <?php if ($groups !== null && trim((string)$r['ship_name']) !== $prevShip): $prevShip = trim((string)$r['ship_name']); ?>
+  <tr class="grp"><td colspan="<?= 4 + count($extra) ?>">🚢 <?= e($prevShip !== '' ? $prevShip : 'অন্যান্য (সীপের নাম নেই)') ?></td></tr>
+  <?php endif; ?>
   <tr class="<?= $r['active'] ? '' : 'off' ?>">
     <td><?= $i + 1 ?></td>
     <?php foreach ($extra as $col => $lbl): ?><td><?= ($r[$col] ?? '') !== '' ? '<b>' . e($r[$col]) . '</b>' : '<span style="color:#99a">—</span>' ?></td><?php endforeach; ?>

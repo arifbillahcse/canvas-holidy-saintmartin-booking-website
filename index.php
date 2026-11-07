@@ -92,9 +92,15 @@ $brand = brand_name();
       <h2><?= e(setting('ships_title')) ?></h2>
       <p><?= e(setting('ships_sub')) ?></p>
     </div>
-    <div class="grid grid--3">
-      <?php foreach ($ships as $sh) { ship_card($sh); } ?>
+    <?php $shipGroups = group_ships($ships); $multi = count($shipGroups) > 1 || !isset($shipGroups['']); ?>
+    <?php foreach ($shipGroups as $shipName => $list): ?>
+    <div class="ship-group">
+      <?php if ($multi): ?><h3 class="ship-group__title"><span><?= e($shipName !== '' ? $shipName : 'অন্যান্য') ?></span></h3><?php endif; ?>
+      <div class="grid grid--3">
+        <?php foreach ($list as $sh) { ship_card($sh, false); } ?>
+      </div>
     </div>
+    <?php endforeach; ?>
     <?php if (setting('ships_note') !== ''): ?><p class="note"><?= e(setting('ships_note')) ?></p><?php endif; ?>
   </div>
 </section>
