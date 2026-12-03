@@ -1,5 +1,5 @@
 <?php
-const SCHEMA_VERSION = '5';
+const SCHEMA_VERSION = '6';
 
 // Table definitions + CRUD field definitions for the admin panel.
 
@@ -24,6 +24,9 @@ function schema_sql(string $driver): array
     $sql[] = "CREATE TABLE IF NOT EXISTS room_images (id $id, room_id INT NOT NULL, path $str NOT NULL, sort_order INT NOT NULL DEFAULT 0)$tail";
     $sql[] = "CREATE TABLE IF NOT EXISTS whys (id $id, sort_order INT NOT NULL DEFAULT 0, active TINYINT NOT NULL DEFAULT 1, icon $str, title $str NOT NULL, body TEXT)$tail";
     $sql[] = "CREATE TABLE IF NOT EXISTS steps (id $id, sort_order INT NOT NULL DEFAULT 0, active TINYINT NOT NULL DEFAULT 1, title $str NOT NULL, body TEXT)$tail";
+    $sql[] = "CREATE TABLE IF NOT EXISTS blog_categories (id $id, sort_order INT NOT NULL DEFAULT 0, active TINYINT NOT NULL DEFAULT 1, name $str NOT NULL)$tail";
+    $body = $driver === 'sqlite' ? 'TEXT' : 'MEDIUMTEXT';
+    $sql[] = "CREATE TABLE IF NOT EXISTS blog_posts (id $id, title $str NOT NULL, slug $str NOT NULL UNIQUE, excerpt TEXT, body $body, cover $str NOT NULL DEFAULT '', category_id INT NULL, tags $str NOT NULL DEFAULT '', status VARCHAR(16) NOT NULL DEFAULT 'draft', published_at VARCHAR(19) NOT NULL DEFAULT '', meta_title $str NOT NULL DEFAULT '', meta_description $str NOT NULL DEFAULT '', views INT NOT NULL DEFAULT 0, created_at VARCHAR(19) NOT NULL DEFAULT '', updated_at VARCHAR(19) NOT NULL DEFAULT '')$tail";
     $sql[] = "CREATE TABLE IF NOT EXISTS faqs (id $id, sort_order INT NOT NULL DEFAULT 0, active TINYINT NOT NULL DEFAULT 1, question $str NOT NULL, answer TEXT)$tail";
     $sql[] = "CREATE TABLE IF NOT EXISTS bookings (id $id, name $str NOT NULL, phone VARCHAR(32) NOT NULL, travel_date VARCHAR(16), persons INT NOT NULL DEFAULT 1, ticket_type $str, message TEXT, status VARCHAR(16) NOT NULL DEFAULT 'new', ip VARCHAR(64), created_at $now)$tail";
     return $sql;
@@ -115,6 +118,12 @@ function crud_defs(): array
             'fields' => [
                 'title' => ['শিরোনাম', 'text', true],
                 'body' => ['বিবরণ', 'textarea'],
+            ],
+        ],
+        'blog_categories' => [
+            'title' => 'ব্লগ ক্যাটাগরি', 'label' => 'name',
+            'fields' => [
+                'name' => ['ক্যাটাগরির নাম (যেমন: ভ্রমণ টিপস)', 'text', true],
             ],
         ],
         'faqs' => [

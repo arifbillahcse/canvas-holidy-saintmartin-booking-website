@@ -331,3 +331,15 @@
   window.addEventListener('scroll', spy, { passive: true });
   spy();
 })();
+
+/* ===== Blog: copy post link ===== */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var text = b.getAttribute('data-copy'), label = b.textContent;
+      function done() { b.textContent = 'কপি হয়েছে ✓'; setTimeout(function () { b.textContent = label; }, 1800); }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { window.prompt('লিংক কপি করুন:', text); });
+      else window.prompt('লিংক কপি করুন:', text);
+    });
+  });
+})();

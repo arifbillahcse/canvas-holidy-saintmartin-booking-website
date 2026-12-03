@@ -9,6 +9,7 @@ function admin_head(string $title): void
     foreach (crud_defs() as $k => $d) {
         $nav['crud.php?t=' . $k] = $d['title'];
     }
+    $nav = array_slice($nav, 0, 3, true) + ['blog.php' => 'ব্লগ'] + array_slice($nav, 3, null, true);
     $nav['password.php'] = 'পাসওয়ার্ড';
     $nav['system.php'] = 'সিস্টেম ইনফরমেশন';
     $cur = basename($_SERVER['SCRIPT_NAME']) . (isset($_GET['t']) ? '?t=' . $_GET['t'] : '');

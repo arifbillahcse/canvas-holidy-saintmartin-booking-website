@@ -31,3 +31,8 @@ PHP + MySQL (or SQLite) site with an admin panel. Requires PHP 8.0+ with PDO.
 - Clicking a room card opens a popup showing **only that room** (photos, bed, persons, AC, breakfast, price, WhatsApp/call). Links like `hotels.php?h=4&room=14` open the popup directly.
 - Hotels have a photo gallery (first photo = cover) and rooms: Single Bed, Couple Bed, Family Room or Other (custom name), each with its own photos and per-night price. Owners and admin manage them; owners' changes (including photos and rooms) go live only after admin approval.
 - Uploaded photos wider than 1600px are downscaled automatically (needs PHP GD). Keep `upload_max_filesize` / `post_max_size` high enough for several photos per submit (check Admin → সিস্টেম ইনফরমেশন).
+
+## Blog
+- Public: `blog.php` (list, category filter, pagination) and `blog/<slug>` for each post (rewrite rule in `.htaccess`, needs Apache/LiteSpeed `mod_rewrite`; `post.php?s=<slug>` also works). Latest 3 posts appear on the home page; `sitemap.xml` lists the site, hotels and posts.
+- Admin → ব্লগ: write posts with a rich-text editor (Quill from jsDelivr; falls back to a plain HTML textarea if it cannot load), cover image, in-text images, category, tags, draft/publish/scheduled, SEO slug/meta. Admin → ব্লগ ক্যাটাগরি manages categories.
+- Post HTML is sanitized on save (allow-listed tags/attributes, no scripts or javascript: links). Images removed from a post are deleted from `uploads/`.

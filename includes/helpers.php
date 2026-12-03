@@ -73,6 +73,14 @@ function group_ships(array $rows): array
     return $groups;
 }
 
+// Absolute site origin, e.g. https://example.com (for canonical/OG links and the sitemap).
+function site_origin(): string
+{
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    $host = preg_replace('/[^A-Za-z0-9.\-:]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    return ($https ? 'https' : 'http') . '://' . $host;
+}
+
 function setting(string $key, string $default = ''): string
 {
     $s = settings_all();

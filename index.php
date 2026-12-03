@@ -14,6 +14,9 @@ $hotels = db()->query("SELECT * FROM hotels WHERE active = 1 AND status = 'appro
 $typed = lines_of(setting('typed_words'));
 $lines = 'lines_of';
 $brand = brand_name();
+$stBlog = db()->prepare('SELECT p.*, c.name AS cat_name FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id WHERE ' . blog_live_sql('p') . ' ORDER BY p.published_at DESC, p.id DESC LIMIT 3');
+$stBlog->execute([blog_now()]);
+$latestPosts = $stBlog->fetchAll();
 ?>
 <?php page_open(setting('meta_title'), setting('meta_description'), true); ?>
 
@@ -185,6 +188,20 @@ $brand = brand_name();
     </form>
   </div>
 </section>
+
+<!-- 8b. BLOG -->
+<?php if ($latestPosts): ?>
+<section class="section" id="blog">
+  <div class="container">
+    <div class="section__head">
+      <h2><?= e(setting('blog_title', 'ভ্রমণ ব্লগ')) ?></h2>
+      <p><?= e(setting('blog_sub', 'সেন্ট মার্টিন ভ্রমণের টিপস, গাইড ও সর্বশেষ খবর।')) ?></p>
+    </div>
+    <div class="grid grid--3"><?php foreach ($latestPosts as $p) { blog_card($p); } ?></div>
+    <p class="more"><a href="blog.php" class="btn btn--primary">সব পোস্ট দেখুন →</a></p>
+  </div>
+</section>
+<?php endif; ?>
 
 <!-- 9. FAQ -->
 <section class="section section--alt" id="faq">

@@ -51,3 +51,7 @@ del{color:#9a1c0e}ins{color:#12643a;text-decoration:none;font-weight:600}
 .thumbs .th img{width:96px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #d3dde8}
 @media(max-width:760px){.two-col{grid-template-columns:1fr}}
 .tbl tr.grp td{background:#06284a;color:#fff;font-weight:700}
+.blog-form #editor{background:#fff;min-height:320px;font:inherit;font-size:1rem}
+.blog-form .ql-toolbar{background:#fff;border-radius:8px 8px 0 0}
+.blog-form .ql-container{border-radius:0 0 8px 8px;font-family:inherit}
+.blog-form .ql-editor{min-height:320px;font-size:1.02rem;line-height:1.7}

@@ -77,6 +77,20 @@ function seed_defaults(PDO $pdo): void
                 ->execute([$hid, $i, $type, $nm, $pr, $pe, $be, $ac, $bf, $ds]);
         }
     }
+    // Blog: one category and a welcome post (editable or deletable in the admin).
+    $pdo->prepare('INSERT INTO blog_categories (sort_order, active, name) VALUES (1, 1, ?)')->execute(['ভ্রমণ টিপস']);
+    $now = date('Y-m-d H:i:s');
+    $pdo->prepare("INSERT INTO blog_posts (title, slug, excerpt, body, category_id, tags, status, published_at, created_at, updated_at) VALUES (?,?,?,?,?,?,'published',?,?,?)")
+        ->execute([
+            'সেন্ট মার্টিন ভ্রমণের সম্পূর্ণ গাইড', 'সেন্ট-মার্টিন-ভ্রমণের-সম্পূর্ণ-গাইড',
+            'কখন যাবেন, কীভাবে যাবেন, কোথায় থাকবেন — সেন্ট মার্টিন ভ্রমণের আগে যা জানা দরকার।',
+            '<h2>কখন যাবেন</h2><p>নভেম্বর থেকে ফেব্রুয়ারি সেন্ট মার্টিন ভ্রমণের সেরা সময়। এই সময়ে সাগর শান্ত থাকে এবং সীপ নিয়মিত চলে।</p>'
+            . '<h2>কীভাবে যাবেন</h2><p>ঢাকা থেকে কক্সবাজার বা টেকনাফ, তারপর সীপে সেন্ট মার্টিন। আগে থেকে টিকেট নিলে ঝামেলা কম।</p>'
+            . '<h2>সাথে কী নেবেন</h2><ul><li>NID বা পরিচয়পত্র</li><li>সানস্ক্রিন ও হালকা পোশাক</li><li>প্রয়োজনীয় ওষুধ ও পাওয়ার ব্যাংক</li></ul>'
+            . '<p>টিকেট ও হোটেল বুকিংয়ের জন্য আমাদের সাথে যোগাযোগ করুন।</p>',
+            (int)$pdo->lastInsertId(), 'সেন্ট মার্টিন, ভ্রমণ গাইড', $now, $now, $now,
+        ]);
+
     $ins('packages', [
         ['icon' => '⛺', 'name' => 'বাজেট স্টে', 'summary' => 'টিকেট + সাধারণ রুমে ১ রাত', 'features' => "সীপ টিকেট (আসা-যাওয়া)\n১ রাত থাকা\nসকালের নাস্তা", 'badge' => '', 'hot' => 0],
         ['icon' => '🏖️', 'name' => 'কমফোর্ট স্টে', 'summary' => 'টিকেট + এসি রুমে ১ রাত', 'features' => "সীপ টিকেট (আসা-যাওয়া)\nএসি রুম\nনাস্তা ও ডিনার", 'badge' => 'জনপ্রিয়', 'hot' => 1],
